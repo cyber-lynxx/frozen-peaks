@@ -2,6 +2,7 @@ import os
 from random import randint
 from openai import OpenAI
 from flask import Flask
+from flask import jsonify
 
 API_KEY = os.getenv("API_KEY")
 
@@ -99,7 +100,7 @@ def generate_email():
 #Sending the output to the JavaScript file to be put onto the HTML page
 @app.route("/text")
 def send_string1():
-    return generate_email()
+    return jsonify(generate_email())
 
 @app.route("/number")
 def send_string2():
