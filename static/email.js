@@ -1,8 +1,6 @@
-let lives_left = Number(sessionStorage.getItem("lives_left")) || 3;
+let lives_left = Number(sessionStorage.getItem("lives_left") ?? 3);
 
-let yes;
-
-let no;
+let gen_num;
 
 const checkmark_img = document.getElementById("checkmark");
 const cross_mark_img = document.getElementById("cross_mark");
@@ -30,10 +28,26 @@ function change_bg_color(bg_color) {
   }, 3500);
 }
 
-// Checking the user's answer
-yesButton.addEventListener("click", () => {
-  console.log("Yes EventListener triggered!");
-  if (yes) {
+// Fetching gen_num from gen_email.py
+async function fetch_number() {
+  const response = await fetch("https://frozen-peaks-4a15.onrender.com/number");
+
+  if (!response.ok) {
+    throw new Error(`HTTP error: ${response.status}`);
+  }
+
+  const number = Number(await response.text());
+
+  if (![0, 1].includes(number)) {
+    throw new Error("Invalid number received");
+  }
+
+  gen_num = number;
+}
+
+// Checking the answer if the user clicked yes
+function process_answer(number) {
+  if (gen_num === number) {
     console.log("correct!");
 
     checkmark_img.style.display = "block";
@@ -45,6 +59,7 @@ yesButton.addEventListener("click", () => {
     
     cross_mark_img.style.display = "block";
 
+    // Really confusing stuff about life counts /jk
     lives_left -= 1;
 
     if (lives_left === 0) {
@@ -55,37 +70,46 @@ yesButton.addEventListener("click", () => {
     
     change_bg_color("rgba(255, 51, 51, 0.3)");
   }
+}
+
+
+yesButton.addEventListener("click", async () => {
+  yesButton.disabled = true;
+  noButton.disabled = true;
+  
+  console.log("Yes EventListener triggered!");
+
+  try {
+    await fetch_number();
+    process_answer(1);
+    
+  } catch (err) {
+    console.error("Failed to fetch number:", err);
+    
+    yesButton.disabled = false;
+    noButton.disabled = false;
+  }
 });
 
-noButton.addEventListener("click", () => {
+// Checking the answer if the user clicked no
+noButton.addEventListener("click", async () => {
+  yesButton.disabled = true;
+  noButton.disabled = true;
+  
   console.log("No EventListener triggered!");
-  if (no) {
-    console.log("correct!");
-    
-    checkmark_img.style.display = "block";
 
-    change_bg_color("rgba(51, 153, 51, 0.3)")
+  try {
+    await fetch_number();
+    process_answer(0);
     
+  } catch (err) {
+    console.error("Failed to fetch number:", err);
     
-  } else {
-    console.log("incorrect");
-
-    cross_mark_img.style.display = "block";
-
-    lives_left -= 1;
-
-    if (lives_left === 0) {
-      sessionStorage.setItem("lives_left_isZero", true);
-    } else {
-      sessionStorage.setItem("lives_left", lives_left);
-    }
-    
-    change_bg_color("rgba(255, 51, 51, 0.3)");
-    
+    yesButton.disabled = false;
+    noButton.disabled = false;
   }
 });
 
-let marker = "My number was";
 
 async function loadEmail() {
   try {
@@ -96,8 +120,7 @@ async function loadEmail() {
 
     console.log("Successfully fetched string");
     
-    const response_raw_text = await response_str.text();
-    const response = JSON.parse(response_raw_text.replace(/'/g, '"'));
+    const response = await response_str.json();
 
     console.log("String has been parsed")
 
@@ -109,23 +132,6 @@ async function loadEmail() {
     } else {
       // If response is already a single value (ex. "Hi there", use it directly)
       text = response;
-    }
-
-    if (text.includes(marker)) {
-      const number = parseInt(text.slice(text.indexOf(marker) + marker.length).trim(), 10);
-
-      if (Number.isNaN(number)) {
-        console.log("No number found");
-        return;
-      }
-
-      if (number == 0) {
-        yes = true;
-        no = false;
-      } else {
-        no = true;
-        yes = false;
-      }
     }
 
     yesButton.disabled = false;
