@@ -100,3 +100,7 @@ def generate_email():
 @app.route("/text")
 def send_string1():
     return generate_email()
+
+@app.route("/number")
+def send_string2():
+    return str(gen_num)
