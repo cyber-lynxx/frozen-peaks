@@ -1,6 +1,7 @@
-from flask import Flask, render_template, redirect, url_for
+from flask import Flask, render_template, redirect, url_for, abort
 import os
 from gen_email import generate_email
+from jinja2 import TemplateNotFound
 
 api_key = os.getenv("API_KEY")
 app = Flask(__name__)
@@ -19,8 +20,10 @@ def get_text():
 
 @app.route("/<name>")
 def route(name):
-    result = render_template(f"{name}.html")
-    return result
+    try:
+        return render_template(f"{name}.html")
+    except TemplateNotFound:
+        abort(404)
 
 if __name__ == "__main__":
     app.run()
