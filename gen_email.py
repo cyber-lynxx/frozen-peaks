@@ -89,10 +89,10 @@ def generate_email():
                     else: email = text.replace("@example[.]com", email_address_suffix)
                 
             # Formatting the email so it's more readable
-            if "*newline*" in email:
-                email_excerpts = email.split("*newline*")            
+            email_excerpts = email.split("*newline*") if "*newline*" in email else [email]
+            
+            return {"excerpts": email_excerpts}        
 
-            return str(email_excerpts)
         
     except Exception as exception:
         return f"Exception: {str(exception)}"
