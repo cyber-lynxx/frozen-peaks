@@ -119,6 +119,8 @@ async function loadEmail() {
     if (!response_str.ok) throw new Error(`HTTP error: ${response_str.status}`);
 
     console.log("Successfully fetched string");
+
+    console.log(response_str);
     
     const response = await response_str.json();
 
