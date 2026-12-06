@@ -119,22 +119,12 @@ async function loadEmail() {
     if (!response_str.ok) throw new Error(`HTTP error: ${response_str.status}`);
 
     console.log("Successfully fetched string");
-
-    console.log(response_str);
     
     const response = await response_str.json();
 
     console.log("String has been parsed")
 
-    let text;
-
-    if (Array.isArray(response)) {
-      // Combine the strings in response, an array, into one block of text, separated by line breaks
-      text = response.join("\n");
-    } else {
-      // If response is already a single value (ex. "Hi there", use it directly)
-      text = response;
-    }
+    const text = response.excerpts.join("\n");
 
     yesButton.disabled = false;
     noButton.disabled = false;
