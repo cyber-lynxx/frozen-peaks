@@ -66,7 +66,6 @@ yesButton.addEventListener("click", async () => {
     
   yesButton.disabled = false;
   noButton.disabled = false;
-  }
 });
 
 // Checking the answer if the user clicked no
@@ -80,7 +79,6 @@ noButton.addEventListener("click", async () => {
     
   yesButton.disabled = false;
   noButton.disabled = false;
-  }
 });
 
 
