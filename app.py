@@ -1,4 +1,5 @@
-from flask import Flask, render_template, redirect, url_for, abort
+from flask import Flask, render_template, redirect, abort, jsonify
+from random import randint
 import os
 from gen_email import generate_email
 from jinja2 import TemplateNotFound
