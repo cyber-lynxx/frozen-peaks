@@ -28,23 +28,6 @@ function change_bg_color(bg_color) {
   }, 3500);
 }
 
-// Fetching gen_num from gen_email.py
-async function fetch_number() {
-  const response = await fetch("https://frozen-peaks-4a15.onrender.com/number");
-
-  if (!response.ok) {
-    throw new Error(`HTTP error: ${response.status}`);
-  }
-
-  const number = Number(await response.text());
-
-  if (![0, 1].includes(number)) {
-    throw new Error("Invalid number received");
-  }
-
-  gen_num = number;
-}
-
 // Checking the answer if the user clicked yes
 function process_answer(number) {
   if (gen_num === number) {
@@ -79,15 +62,10 @@ yesButton.addEventListener("click", async () => {
   
   console.log("Yes EventListener triggered!");
 
-  try {
-    await fetch_number();
-    process_answer(1);
+  process_answer(1);
     
-  } catch (err) {
-    console.error("Failed to fetch number:", err);
-    
-    yesButton.disabled = false;
-    noButton.disabled = false;
+  yesButton.disabled = false;
+  noButton.disabled = false;
   }
 });
 
@@ -98,15 +76,10 @@ noButton.addEventListener("click", async () => {
   
   console.log("No EventListener triggered!");
 
-  try {
-    await fetch_number();
-    process_answer(0);
+  process_answer(0);
     
-  } catch (err) {
-    console.error("Failed to fetch number:", err);
-    
-    yesButton.disabled = false;
-    noButton.disabled = false;
+  yesButton.disabled = false;
+  noButton.disabled = false;
   }
 });
 
@@ -123,6 +96,8 @@ async function loadEmail() {
     const response = await response_str.json();
 
     console.log("String has been parsed")
+
+    gen_num = response.number; 
 
     const text = response.excerpts.join("\n");
 
