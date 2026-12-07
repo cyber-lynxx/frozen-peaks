@@ -17,10 +17,8 @@ def generate_email():
     try:
         global text
 
-        if API_KEY == None:
-            @app.route("/text")
-            def send_string1():
-                return "API Key is None"
+        if API_KEY is None:
+            return {"excerpts": ["API Key is None"], "number": gen_num}
 
         else:
         
