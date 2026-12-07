@@ -16,11 +16,7 @@ def favicon():
 
 @app.route("/text")
 def get_text():
-    return generate_email(), 200, {"Content-Type": "text/plain"}
-
-@app.route("/number")
-def get_number():
-    return str(gen_num), 200, {"Content-Type": "text/plain"}
+    return jsonify(generate_email(randint(0, 1)))
 
 @app.route("/<name>")
 def route(name):
