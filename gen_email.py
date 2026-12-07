@@ -1,22 +1,12 @@
 import os
 from random import randint
 from openai import OpenAI
-from flask import Flask
-from flask import jsonify
 
 API_KEY = os.getenv("API_KEY")
 
-app = Flask(__name__)
-
-text = "none"
-
-gen_num = randint(0,1)
-
 #Getting the output from the AI
-def generate_email():
+def generate_email(gen_num):
     try:
-        global text
-
         if API_KEY is None:
             return {"excerpts": ["API Key is None"], "number": gen_num}
 
@@ -88,18 +78,8 @@ def generate_email():
                 
             # Formatting the email so it's more readable
             email_excerpts = email.split("*newline*") if "*newline*" in email else [email]
-            
-            return {"excerpts": email_excerpts}        
+            return {"excerpts": email_excerpts, "number": gen_num}     
 
         
     except Exception as exception:
-        return f"Exception: {str(exception)}"
-
-#Sending the output to the JavaScript file to be put onto the HTML page
-@app.route("/text")
-def send_string1():
-    return jsonify(generate_email())
-
-@app.route("/number")
-def send_string2():
-    return str(gen_num)
+        return {"excerpts": [f"Exception: {exception}"], "number": gen_num}
